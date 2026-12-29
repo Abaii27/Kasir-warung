@@ -10,7 +10,7 @@
 body{font:16px system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#e9f0e8,#cfdfdc) fixed;padding:calc(12px + env(safe-area-inset-top)) 12px calc(90px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
 h1{font-size:22px;margin-bottom:10px}
 section{display:none}section.on{display:block}
-.card{background:var(--card);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:16px;padding:12px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid #fff;border-radius:16px;padding:12px;margin-bottom:10px}
 button,input,select,textarea{font:inherit;min-height:50px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px}
 button{font-weight:700;cursor:pointer}button:disabled{opacity:.4}
 input,select,textarea{width:100%}
@@ -36,35 +36,33 @@ nav span{display:block;font-size:20px}
 #toast{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;background:var(--ink);color:#fff;padding:14px;border-radius:12px;text-align:center;display:none;z-index:4}
 #reader{overflow:hidden;border-radius:14px}
 .calc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.calc button{font-size:24px;min-height:60px}
-/* kaca */
-:root{--btn:#ffffffb0;--sheet:#f4f8f5;--b:14px;--sat:1.5;--sheen:.5}
-body{background:radial-gradient(circle at 10% 8%,#38d9a9 0,transparent 38%),radial-gradient(circle at 95% 35%,#5c9dff 0,transparent 40%),radial-gradient(circle at 20% 85%,#ffb84d 0,transparent 40%),var(--base,#e6eeeb);background-attachment:fixed}
-.card,nav,#box,button{backdrop-filter:blur(var(--b)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--b)) saturate(var(--sat))}
-.card,nav,button:not(.pri,.warn){box-shadow:inset 0 1px 1px rgba(255,255,255,var(--sheen)),0 6px 18px #0002;border-color:rgba(255,255,255,var(--sheen))}
-button{background:var(--btn);border-radius:18px}.pri{background:#0b6b4f}.warn{background:#ffc83d;color:#17231d}
-input,select,textarea{background:var(--btn)}select option{color:#000}
-nav{background:var(--card);left:8px;right:8px;bottom:8px;border-radius:24px}#box{background:var(--sheet)}
-nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ringan */
+:root{--btn:#fff;--sheet:#f4f8f5;--sheen:.6;--tint:#d3ece2;--blur:0px}
+body{background:var(--base,#e9efec)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,var(--tint),transparent 60%)}
+.card,button:not(.pri,.warn){border-color:rgba(130,160,150,var(--sheen))}.card{box-shadow:0 1px 3px #0001}
+button{background:var(--btn);touch-action:manipulation}button:active{transform:scale(.97)}.pri{background:#0b6b4f}.warn{background:#ffc83d;color:#17231d}
+input,select,textarea{background:var(--btn)}
+nav{background:var(--card);backdrop-filter:blur(var(--blur))}#box{background:var(--sheet)}
+i[data-i]{font-style:normal}i svg,nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-5px;margin-right:6px}nav svg{margin:0}
 .dark .del,.dark .bad{color:#ffaaa3}.dark .ok{color:#7dffb0}
 header{display:flex;align-items:center;gap:10px;margin-bottom:10px}header b{font-size:22px;flex:1}
-.cam{position:relative;aspect-ratio:1;border-radius:26px;overflow:hidden;background:#000;margin-bottom:10px}
+.cam{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#000;margin-bottom:10px}
 video{width:100%;height:100%;object-fit:cover}
-.grid4{position:absolute;inset:0;display:none;grid-template:1fr 1fr/1fr 1fr}.grid4 i{border:2px dashed #fffc}.four .grid4{display:grid}
-.cam button{position:absolute;bottom:12px}
-#scanBtn{left:50%;margin-left:-38px;width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid #38d9a9;font-size:26px}
-#modeBtn{left:10px;background:#0009;color:#fff}
-.thumb{width:76px;height:76px;border-radius:12px;flex:none!important}
+#scanBtn{position:absolute;bottom:10px;left:50%;margin-left:-36px;width:72px;height:72px;border-radius:50%;background:#fff;color:#0b6b4f;border:5px solid #38d9a9;padding:0}#scanBtn svg{width:30px;height:30px;margin:0}
+.lcd{position:sticky;top:env(safe-area-inset-top);z-index:1}.lcd b{font-size:48px}
+.item{font-size:19px;align-items:center}.item span:last-child{font-size:24px;white-space:nowrap}.unit{font-size:17px;font-weight:600;color:var(--mut)}
+.code{display:flex;gap:8px}.code button{flex:none}
 input[type=range]{padding:0;accent-color:#0b6b4f}
 </style>
 </head>
 <body>
 
-<header><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#0b6b4f"/><path d="M10 14h28l4 9a4.7 4.7 0 01-9 0 4.5 4.5 0 01-9 0 4.5 4.5 0 01-9 0 4.7 4.7 0 01-9 0z" fill="#ffc83d"/><path d="M12 29v10h24V29M20 39v-7h8v7" fill="none" stroke="#fff" stroke-width="3"/></svg><b>Kasir Warung</b><button data-a="tema">🎨 Tampilan</button></header>
+<header><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#0b6b4f"/><path d="M10 14h28l4 9a4.7 4.7 0 01-9 0 4.5 4.5 0 01-9 0 4.5 4.5 0 01-9 0 4.7 4.7 0 01-9 0z" fill="#ffc83d"/><path d="M12 29v10h24V29M20 39v-7h8v7" fill="none" stroke="#fff" stroke-width="3"/></svg><b>Kasir Warung</b><button data-a="tema"><i data-i="palette"></i>Tampilan</button></header>
 <section id="kasir" class="on">
  <div class="lcd">Total belanja<b id="total">Rp 0</b></div>
- <div class="cam" id="cam"><video id="v" autoplay playsinline muted></video><div class="grid4"><i></i><i></i><i></i><i></i></div>
-  <button id="modeBtn" data-a="mode">1 barang</button><button id="scanBtn" data-a="scan" aria-label="Scan sekarang">📷</button></div>
- <button class="full" data-a="cari" style="margin:0 0 10px">🔎 Cari barang manual</button>
+ <div class="cam"><video id="v" autoplay playsinline muted></video><button id="scanBtn" data-a="scan" aria-label="Scan barang"><i data-i="cam"></i></button></div>
+ <div class="row" style="margin:0 0 10px"><button data-a="cari"><i data-i="search"></i>Cari barang</button><button data-a="uangScan"><i data-i="cash"></i>Scan uang</button></div>
  <div id="reader" hidden></div>
  <div id="cart"></div>
  <div class="card">
@@ -72,8 +70,8 @@ input[type=range]{padding:0;accent-color:#0b6b4f}
   <input id="bayar" class="big money" inputmode="numeric" placeholder="0">
   <div class="grid" id="cepat"></div>
   <div class="status" id="status"></div>
-  <button class="warn full" data-a="hutang" id="btnHutang">📒 Catat ke Daftar Hutang / Kasbon</button>
-  <button class="pri full" data-a="selesai" id="btnSelesai">✅ Selesaikan transaksi</button>
+  <button class="warn full" data-a="hutang" id="btnHutang"><i data-i="book"></i>Catat ke Daftar Hutang / Kasbon</button>
+  <button class="pri full" data-a="selesai" id="btnSelesai"><i data-i="check"></i>Selesaikan transaksi</button>
   <button class="del full" data-a="kosong">Kosongkan keranjang</button>
  </div>
 </section>
@@ -96,15 +94,15 @@ input[type=range]{padding:0;accent-color:#0b6b4f}
 <section id="kalk">
  <div class="lcd"><span id="expr">&nbsp;</span><b id="hasil">0</b></div>
  <div class="calc" id="keys"></div>
- <button class="pri full" data-a="keKeranjang">🛒 Masukkan hasil ke keranjang</button>
- <button class="warn full" data-a="keUang">💵 Gunakan sebagai uang diterima</button>
+ <button class="pri full" data-a="keKeranjang"><i data-i="cart"></i>Masukkan hasil ke keranjang</button>
+ <button class="warn full" data-a="keUang"><i data-i="cash"></i>Gunakan sebagai uang diterima</button>
 </section>
 
 <nav>
- <button class="on" data-a="tab" data-id="kasir"><span>🧾</span>Scan Kasir</button>
- <button data-a="tab" data-id="stok"><span>📦</span>Stok & Harga</button>
- <button data-a="tab" data-id="utang"><span>📒</span>Daftar Hutang</button>
- <button data-a="tab" data-id="kalk"><span>🧮</span>Kalkulator</button>
+ <button class="on" data-a="tab" data-id="kasir"><span></span>Scan Kasir</button>
+ <button data-a="tab" data-id="stok"><span></span>Stok & Harga</button>
+ <button data-a="tab" data-id="utang"><span></span>Daftar Hutang</button>
+ <button data-a="tab" data-id="kalk"><span></span>Kalkulator</button>
 </nav>
 <div id="sheet"><div id="box"></div></div>
 <div id="toast" role="status"></div>
@@ -114,6 +112,7 @@ input[type=range]{padding:0;accent-color:#0b6b4f}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <script>
 const KEY='kasir_warung_v1';
+const PECAHAN=[1000,2000,5000,10000,20000,50000,100000];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
@@ -129,8 +128,8 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast(
 
 let tt;
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2500)}
-function open_(html){$('box').innerHTML=html+'<button class="full" data-a="tutup">Tutup</button>';$('sheet').classList.add('on')}
-function close_(){$('sheet').classList.remove('on');$('box').innerHTML='';if(!$('kasir').classList.contains('on'))stopScan()}
+function open_(html){stopQr();$('box').innerHTML=html+'<button class="full" data-a="tutup">Tutup</button>';$('sheet').classList.add('on');paint()}
+function close_(){hit=null;stopQr();$('sheet').classList.remove('on');$('box').innerHTML='';$('kasir').classList.contains('on')?startCam():stopScan()}
 let yes;
 function tanya(msg,fn){yes=fn;open_(`<h1>${esc(msg)}</h1><button class="pri full" data-a="ya">Ya, lanjutkan</button>`)}
 
@@ -143,19 +142,20 @@ function add(p,qty=1){
 
 function render(){
  $('total').textContent=rp(total());
- $('cart').innerHTML=db.cart.map((i,n)=>`<div class="card"><div class="item"><span>${esc(i.name)}</span><span>${rp(i.price*i.qty)}</span></div><small>${rp(i.price)} / ${esc(i.unit)}</small><div class="qty"><button data-a="min" data-id="${n}">−</button><input inputmode="decimal" data-q="${n}" value="${+i.qty}" aria-label="Jumlah"><button data-a="plus" data-id="${n}">+</button><button class="del" data-a="hapusItem" data-id="${n}" aria-label="Hapus">🗑</button></div></div>`).join('')||'<div class="card">Keranjang kosong. Scan atau cari barang untuk mulai.</div>';
- status();produk();debts();
+ $('cart').innerHTML=db.cart.map((i,n)=>`<div class="card"><div class="item"><span>${esc(i.name)}</span><span>${rp(i.price*i.qty)}</span></div><div class="unit">${rp(i.price)} / ${esc(i.unit)}</div><div class="qty"><button data-a="min" data-id="${n}">−</button><input inputmode="decimal" data-q="${n}" value="${+i.qty}" aria-label="Jumlah"><button data-a="plus" data-id="${n}">+</button><button class="del" data-a="hapusItem" data-id="${n}" aria-label="Hapus"><i data-i="trash"></i></button></div></div>`).join('')||'<div class="card">Keranjang kosong. Scan atau cari barang untuk mulai.</div>';
+ status();produk();debts();paint();
 }
 function status(){
  const t=total(),b=num($('bayar').value),s=$('status'),isi=$('bayar').value!=='';
  s.className='status '+(b>=t?'ok':'bad');
- s.textContent=!isi||!t?'':b>=t?'Kembalian '+rp(b-t):'⚠️ Uang Kurang '+rp(t-b);
+ s.textContent=!isi||!t?'':b===t?'UANG PAS':b>t?'KEMBALIAN '+rp(b-t):'KURANG / KASBON '+rp(t-b);
  $('btnSelesai').disabled=!t||b<t;
  $('btnHutang').disabled=!t||b>=t;
 }
 function produk(){
  const q=$('cariStok').value.toLowerCase();
- $('produk').innerHTML=db.products.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q)).map(p=>`<div class="card"><div class="item"><span>${esc(p.name)}</span><span>${rp(p.price)}</span></div><small>per ${esc(p.unit)}${p.stock===''?'':' · stok '+(+p.stock)}${p.code?' · '+esc(p.code):''}</small><div class="row"><button data-a="ajar" data-id="${esc(p.id)}">📸 ${p.v?.length||0}</button><button data-a="edit" data-id="${esc(p.id)}">Ubah</button><button class="del" data-a="hapus" data-id="${esc(p.id)}">Hapus</button></div></div>`).join('')||'<div class="card">Belum ada barang.</div>';
+ $('produk').innerHTML=db.products.filter(p=>(p.name+' '+p.code).toLowerCase().includes(q)).map(p=>`<div class="card"><div class="item"><span>${esc(p.name)}</span><span>${rp(p.price)}</span></div><small>per ${esc(p.unit)}${p.stock===''?'':' · stok '+(+p.stock)}${p.code?' · '+esc(p.code):''}</small><div class="row"><button data-a="ajar" data-id="${esc(p.id)}"><i data-i="cam"></i>${p.v?.length||0}</button><button data-a="edit" data-id="${esc(p.id)}">Ubah</button><button class="del" data-a="hapus" data-id="${esc(p.id)}">Hapus</button></div></div>`).join('')||'<div class="card">Belum ada barang.</div>';
+ paint();
 }
 function debts(){
  const sisa=db.debts.reduce((a,d)=>a+d.remaining,0);
@@ -174,8 +174,8 @@ let editId=null,addAfter=false;
 function form(p={},tambah=false){
  editId=p.id||null;addAfter=tambah;
  open_(`<h1>${editId?'Ubah barang':'Barang baru'}</h1>
- <label>Barcode (boleh kosong)</label><input id="fCode" inputmode="numeric" value="${esc(p.code)}">
- <button class="full" data-a="online">🌐 Cek referensi online</button><div id="ref" class="card" hidden></div>
+ <label>Barcode (boleh kosong)</label><div class="code"><input id="fCode" inputmode="numeric" value="${esc(p.code)}"><button data-a="qr" aria-label="Scan barcode"><i data-i="scan"></i></button></div><div id="qr"></div>
+ <button class="full" data-a="online"><i data-i="globe"></i>Cek referensi online</button><div id="ref" class="card" hidden></div>
  <label>Nama barang</label><input id="fName" value="${esc(p.name)}">
  <label>Harga warung (Rp)</label><input id="fPrice" class="big money" inputmode="numeric" value="${p.price?p.price.toLocaleString('id-ID'):''}">
  <label>Satuan</label><select id="fUnit">${['pcs','bungkus','kg','liter','butir'].map(u=>`<option ${u===p.unit?'selected':''}>${u}</option>`).join('')}</select>
@@ -198,8 +198,9 @@ async function online(){
  if(!el.isConnected||$('fCode').value.trim()!==code)return;
  const p=a?.product,nama=p?[p.product_name,p.quantity].filter(Boolean).join(' '):'';
  if(nama&&!$('fName').value)$('fName').value=nama;
- const h=(b?.items||[]).map(x=>+x.price).filter(x=>x>0).sort((x,y)=>x-y);
- el.textContent=(nama?'Produk: '+nama+'. ':'Produk tidak ditemukan. ')+(h.length?'Referensi harga online: '+rp(h[h.length>>1])+' ('+h.length+' laporan). Tentukan sendiri harga jual Anda.':'Referensi harga belum tersedia.');
+ const h=(b?.items||[]).map(x=>+x.price).filter(x=>x>0);
+ el.innerHTML=esc(nama?'Produk: '+nama:'Nama produk tidak ditemukan.')+(h.length?`<div class="item"><span>Harga Termurah</span><span>${rp(Math.min(...h))}</span></div><div class="item"><span>Harga Tertinggi</span><span>${rp(Math.max(...h))}</span></div><small>Dari ${h.length} laporan di Open Prices, bisa sudah lama.</small>`:'<div>Data harga rupiah belum tersedia.</div>')+'<button class="full" data-a="google"><i data-i="search"></i>Cari harga di Google</button>';
+ paint();
 }
 function simpan(){
  const name=$('fName').value.trim(),price=num($('fPrice').value),code=$('fCode').value.trim(),s=$('fStock').value.trim();
@@ -221,13 +222,13 @@ function hasilCari(){
 }
 
 /* Kamera & pengenalan */
-let stream=null,opening=false,net=null,loading=null,four=false,busy=false,hits=[];
-const perlu=()=>!document.hidden&&($('kasir').classList.contains('on')||!!$('tv'));
+let stream=null,opening=false,net=null,loading=null,busy=false,qr=null,hit=null;
+const perlu=()=>!document.hidden&&!qr&&($('tv')||($('kasir').classList.contains('on')&&!$('qr')));
 async function startCam(){
  if(opening)return;
  if(!stream){
   opening=true;
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){toast('Kamera gagal dibuka. Periksa izin kamera.')}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:960},height:{ideal:720},frameRate:{ideal:30}}})}catch(e){toast('Kamera gagal dibuka. Periksa izin kamera.')}
   opening=false;
  }
  if(!stream)return;
@@ -235,25 +236,34 @@ async function startCam(){
  $('v').srcObject=stream;if($('tv'))$('tv').srcObject=stream;
 }
 function stopScan(){stream?.getTracks().forEach(t=>t.stop());stream=null}
-document.addEventListener('visibilitychange',()=>document.hidden?stopScan():perlu()&&startCam());
+async function stopQr(){const q=qr;qr=null;if(q)try{await q.stop();q.clear()}catch(e){}}
+async function scanCode(){
+ if(qr)return;stopScan();
+ const q=qr=new Html5Qrcode('qr');
+ try{
+  await q.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:130}},code=>{
+   if(qr!==q)return;navigator.vibrate?.(80);$('fCode').value=code;stopQr();online();
+  });
+  if(qr!==q){await q.stop();q.clear()}
+ }catch(e){qr=null;toast('Kamera gagal dibuka')}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopScan();stopQr()}else if(perlu())startCam()});
 function model(){
  return loading||=(async()=>{
-  if(!window.mobilenet)throw 0;
   const o={version:2,alpha:1};
   try{net=await mobilenet.load({...o,modelUrl:'indexeddb://mn'})}
   catch(e){net=await mobilenet.load(o);net.model.save('indexeddb://mn').catch(()=>{})}
  })().catch(e=>{loading=null;throw e});
 }
-function potong(v,n=1,i=0){
- const m=Math.min(v.videoWidth,v.videoHeight),w=m/n,c=document.createElement('canvas');
- c.width=c.height=n>1||v.id==='tv'?320:Math.min(m,900);
- c.getContext('2d').drawImage(v,(v.videoWidth-m)/2+(i%n)*w,(v.videoHeight-m)/2+(i/n|0)*w,w,w,0,0,c.width,c.height);
- return c;
+function potong(v){
+ const w=Math.min(v.videoWidth,640),c=document.createElement('canvas');
+ c.width=w;c.height=Math.round(w*v.videoHeight/v.videoWidth);
+ c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c;
 }
 async function embed(c){
  await model();
- const t=net.infer(c,true),d=await t.data();t.dispose();
- const len=Math.hypot(...d)||1;return Array.from(d,x=>Math.round(x/len*1000));
+ const t=net.infer(c,true);
+ try{const d=await t.data(),len=Math.hypot(...d)||1;return Array.from(d,x=>Math.round(x/len*1000))}finally{t.dispose()}
 }
 const mirip=(a,b)=>{let d=0,x=0,y=0;for(let i=0;i<a.length;i++){d+=a[i]*b[i];x+=a[i]*a[i];y+=b[i]*b[i]}return d/Math.sqrt(x*y||1)};
 function ingat(p,vec){p.v=[...(p.v||[]),vec].slice(-5);save()}
@@ -264,41 +274,71 @@ async function barcode(c){
   return [await new Html5Qrcode('reader').scanFile(new File([blob],'a.jpg'),false)];
  }catch(e){return []}
 }
+async function hargaOnline(p,el){
+ const b=await getJSON(`https://prices.openfoodfacts.org/api/v1/prices?product_code=${encodeURIComponent(p.code)}&currency=IDR&size=50`);
+ const h=(b?.items||[]).map(x=>+x.price).filter(x=>x>0);
+ el.textContent=h.length?'Online: '+rp(Math.min(...h))+' – '+rp(Math.max(...h)):'Harga online belum tersedia';
+}
+function hasilScan(vec){
+ const rank=db.products.map(p=>({p,s:Math.max(0,...(p.v||[]).map(x=>mirip(x,vec)))})).filter(r=>r.s>.35).sort((a,b)=>b.s-a.s).slice(0,5);
+ hit={vec,learned:false,top:rank[0]?.p.id};
+ open_(`<h1>Periksa hasil scan</h1><div class="status">Total: <span id="tot">${rp(total())}</span></div>`+(rank.map(({p},n)=>`<button class="full" data-a="ambil" data-id="${esc(p.id)}"><span class="item"><span>${esc(p.name)}</span><span>${rp(p.price)}</span></span><small id="o${n}">${p.code&&navigator.onLine?'Mengecek harga online…':''}</small></button>`).join('')||'<p>Belum ada yang cocok. Cari manual atau tambah barang, lalu ajari fotonya.</p>')+'<div class="row"><button data-a="cari">Cari manual</button><button data-a="baru" data-id="tambah">+ Barang baru</button></div>');
+ rank.forEach(({p},n)=>{if(p.code&&navigator.onLine)hargaOnline(p,$('o'+n))});
+}
 async function scan(){
  const v=$('v');if(busy)return;
- if(!v.videoWidth)return startCam();
+ if(!v.videoWidth||!stream)return startCam();
  busy=true;toast('Mengenali…');
  try{
-  const full=potong(v),codes=[...new Set(await barcode(full))];
-  if(codes.length){
-   let baru;codes.forEach(code=>{const p=db.products.find(p=>p.code===code);p?add(p):baru=code});
-   if(baru){form({code:baru},true);online()}
-  }else{
-   const crops=four?[0,1,2,3].map(i=>potong(v,2,i)):[full];
-   hits=[];
-   for(const c of crops){
-    const vec=await embed(c);
-    const rank=db.products.map(p=>({p,s:Math.max(0,...(p.v||[]).map(x=>mirip(x,vec)))})).sort((a,b)=>b.s-a.s);
-    hits.push({vec,rank,img:c.toDataURL('image/jpeg',.6),pick:rank[0]?.s>=.68?rank[0].p.id:''});
-   }
-   open_('<h1>Periksa hasil scan</h1>'+hits.map((h,n)=>`<div class="row"><img class="thumb" src="${h.img}" alt="Foto ${n+1}"><select id="h${n}"><option value="">Lewati / tidak dikenal</option>${h.rank.map(r=>`<option value="${esc(r.p.id)}" ${r.p.id===h.pick?'selected':''}>${esc(r.p.name)}, ${rp(r.p.price)}</option>`).join('')}</select></div>`).join('')+'<button class="pri full" data-a="terima">Masukkan ke keranjang</button><button class="full" data-a="baru" data-id="tambah">+ Barang baru</button>');
-  }
+  const c=potong(v),code=(await barcode(c))[0];
+  if(code){const p=db.products.find(p=>p.code===code);if(p)add(p);else{form({code},true);online()}}
+  else{const vec=await embed(c);if($('kasir').classList.contains('on')&&!$('sheet').classList.contains('on'))hasilScan(vec)}
  }catch(e){toast('Model belum siap. Sambungkan internet sekali.')}
  busy=false;
 }
 let ajarId;
 function ajar(id){
  ajarId=id;const p=db.products.find(p=>p.id===id);
- open_(`<h1>Ajari: ${esc(p.name)}</h1><div class="cam"><video id="tv" autoplay playsinline muted></video></div><p>Foto 3–5 kali dari sisi dan jarak berbeda. Tersimpan: <b id="jml">${p.v?.length||0}</b>/5</p><button class="pri full" data-a="jepret">📸 Ambil foto</button><button class="del full" data-a="lupa">Hapus semua foto</button>`);
- startCam();model().catch(()=>toast('Model belum siap. Butuh internet sekali.'));
+ open_(`<h1>Ajari: ${esc(p.name)}</h1><div class="cam"><video id="tv" autoplay playsinline muted></video></div><p>Foto 3–5 kali dari sisi berbeda. Tersimpan: <b id="jml">${p.v?.length||0}</b>/5</p><button class="pri full" data-a="jepret"><i data-i="cam"></i>Ambil foto</button><button class="del full" data-a="lupa">Hapus semua foto</button>`);
+ startCam();
+}
+
+/* Scan uang: tebakan dari warna, wajib dikonfirmasi */
+function tebak(c){
+ const k=document.createElement('canvas');k.width=k.height=48;
+ const g=k.getContext('2d');g.drawImage(c,c.width*.2,c.height*.25,c.width*.6,c.height*.5,0,0,48,48);
+ const d=g.getImageData(0,0,48,48).data,bin=Array(36).fill(0);let n=0;
+ for(let i=0;i<d.length;i+=4){
+  const r=d[i],gr=d[i+1],b=d[i+2],max=Math.max(r,gr,b),df=max-Math.min(r,gr,b);
+  if(max<50||df/max<.22)continue;
+  let h=max===r?(gr-b)/df:max===gr?2+(b-r)/df:4+(r-gr)/df;
+  bin[Math.floor((h*60+360)%360/10)]++;n++;
+ }
+ if(n<350)return 2000;
+ const h=bin.indexOf(Math.max(...bin))*10+5;
+ return h>=340||h<12?100000:h<45?5000:h<100?1000:h<175?20000:h<250?50000:10000;
+}
+function infoUang(){$('terima').textContent=rp(num($('bayar').value));$('st2').textContent=$('status').textContent;$('st2').className=$('status').className}
+function uangScan(){
+ open_('<h1>Scan uang</h1><div class="cam"><video id="tv" autoplay playsinline muted></video></div><button class="pri full" data-a="potret"><i data-i="cam"></i>Potret uang</button><p id="tbk">Potret satu lembar, lalu ketuk pecahan yang benar. Keaslian uang tidak diperiksa.</p><div class="grid">'+PECAHAN.map(v=>`<button data-a="lembar" data-id="${v}">${v.toLocaleString('id-ID')}</button>`).join('')+'<button class="del" data-a="nol">Ulang</button></div><div class="status">Diterima: <span id="terima"></span></div><div id="st2"></div>');
+ infoUang();startCam();
+}
+
+/* Tombol kembali */
+let lastBack=0;
+function back(){
+ if($('sheet').classList.contains('on')){close_();return true}
+ if(!$('kasir').classList.contains('on')){A.tab('kasir');return true}
+ if(Date.now()-lastBack<2000)return false;
+ lastBack=Date.now();toast('Tekan sekali lagi untuk keluar');return true;
 }
 
 /* Tema */
-let th={liquid:60,smoke:15,blur:45,besar:false};
+let th={liquid:60,smoke:15,blur:0,besar:false};
 try{th={...th,...JSON.parse(localStorage.getItem(KEY+'_tema')||'{}')}}catch(e){}
 function tema(){
  const d=th.smoke>=50,l=d?32-(th.smoke-50)*.5:100-th.smoke*.4,r=document.documentElement.style;
- const set={'--card':`hsla(160,12%,${l}%,.72)`,'--btn':`hsla(160,12%,${l}%,.65)`,'--sheet':`hsla(160,12%,${l}%,.94)`,'--base':d?'#0d1714':'#e6eeeb','--ink':d?'#fff':'#10271f','--mut':d?'#d5e2dc':'#3c5249','--b':th.blur*.3+'px','--sat':1+th.liquid/80,'--sheen':th.liquid/110};
+ const set={'--card':`hsla(160,12%,${l}%,.94)`,'--btn':`hsl(160,12%,${l}%)`,'--sheet':`hsl(160,12%,${l}%)`,'--base':d?'#0d1714':'#e9efec','--ink':d?'#fff':'#10271f','--mut':d?'#d5e2dc':'#3c5249','--tint':`hsla(160,60%,${d?30:70}%,${th.liquid/160})`,'--blur':th.blur*.08+'px','--sheen':.3+th.liquid/150};
  for(const k in set)r.setProperty(k,set[k]);
  document.body.classList.toggle('dark',d);document.body.style.zoom=th.besar?1.15:1;
 }
@@ -325,7 +365,7 @@ function hitung(s){
 const nilai=()=>Math.round(hitung(ex));
 function tekan(k){
  if(k==='C')ex='';
- else if(k==='⌫')ex=ex.slice(0,-1);
+ else if(k==='Del')ex=ex.slice(0,-1);
  else if(k==='='){ex=String(Math.max(0,hitung(ex)))}
  else if('+-×÷'.includes(k)){if(ex)ex=ex.replace(/[+\-×÷]$/,'')+k}
  else if(k==='.'){if(!/\.\d*$/.test(ex))ex+=/\d$/.test(ex)?'.':'0.'}
@@ -333,8 +373,8 @@ function tekan(k){
  $('expr').textContent=ex||'\u00a0';
  $('hasil').textContent=hitung(ex).toLocaleString('id-ID');
 }
-$('keys').innerHTML=['C','⌫','÷','×','7','8','9','-','4','5','6','+','1','2','3','=','0','000','.'].map(k=>`<button data-a="key" data-id="${k}">${k}</button>`).join('');
-$('cepat').innerHTML=[5000,10000,20000,50000,100000].map(v=>`<button data-a="uang" data-id="${v}">${v.toLocaleString('id-ID')}</button>`).join('')+'<button class="pri" data-a="uang" data-id="pas">Uang pas</button>';
+$('keys').innerHTML=['C','Del','÷','×','7','8','9','-','4','5','6','+','1','2','3','=','0','000','.'].map(k=>`<button data-a="key" data-id="${k}">${k}</button>`).join('');
+$('cepat').innerHTML=PECAHAN.map(v=>`<button data-a="uang" data-id="${v}">${v.toLocaleString('id-ID')}</button>`).join('')+'<button class="pri" data-a="uang" data-id="pas">Uang pas</button>';
 const setBayar=v=>{$('bayar').value=v.toLocaleString('id-ID');status()};
 
 /* Cadangan */
@@ -359,17 +399,21 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(f)pulihkan(await f.tex
 /* Aksi tombol */
 const A={
  tab(id){stopScan();document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));scrollTo(0,0);if(id==='kasir')startCam()},
- ajar,tema:aturTema,
+ ajar,tema:aturTema,uangScan,
+ qr:scanCode,
+ google(){window.open('https://www.google.com/search?q='+encodeURIComponent('harga '+($('fName').value||$('fCode').value)),'_blank')},
+ ambil(id){const p=db.products.find(p=>p.id===id);if(!hit.learned&&id!==hit.top)ingat(p,hit.vec);hit.learned=true;add(p);$('tot').textContent=rp(total())},
+ potret(){const v=$('tv');if(!v.videoWidth)return;const n=tebak(potong(v));document.querySelectorAll('[data-a=lembar]').forEach(b=>b.classList.toggle('pri',+b.dataset.id===n));$('tbk').textContent='Tebakan: '+rp(n)+'. Ketuk untuk menambahkan, atau pilih yang benar.'},
+ lembar(v){setBayar(num($('bayar').value)+ +v);infoUang()},
+ nol(){$('bayar').value='';status();infoUang()},
  huruf(){th.besar=!th.besar;simpanTema();aturTema()},
- mode(){four=!four;$('cam').classList.toggle('four',four);$('modeBtn').textContent=four?'4 kotak':'1 barang'},
  async jepret(){const v=$('tv');if(!v.videoWidth||busy)return;busy=true;try{const p=db.products.find(p=>p.id===ajarId);ingat(p,await embed(potong(v)));$('jml').textContent=p.v.length;produk();toast('Foto tersimpan')}catch(e){toast('Model belum siap. Butuh internet sekali.')}busy=false},
  lupa(){const p=db.products.find(p=>p.id===ajarId);p.v=[];save();produk();$('jml').textContent=0},
- terima(){const list=hits.map((h,n)=>[h,db.products.find(p=>p.id===$('h'+n).value)]).filter(x=>x[1]);close_();list.forEach(([h,p])=>{if(p.id!==h.pick)ingat(p,h.vec);add(p)})},
  scan,cari,online,simpan,ekspor,tutup:close_,
  ya(){close_();yes()},
  baru(id){form({},id==='tambah')},
  edit(id){form(db.products.find(p=>p.id===id))},
- pilih(id){close_();add(db.products.find(p=>p.id===id))},
+ pilih(id){const p=db.products.find(p=>p.id===id);if(hit&&!hit.learned)ingat(p,hit.vec);close_();add(p)},
  hapus(id){tanya('Hapus barang ini?',()=>{db.products=db.products.filter(p=>p.id!==id);save();render()})},
  plus(n){db.cart[n].qty++;save();render()},
  min(n){const i=db.cart[n];i.qty=+(i.qty-1).toFixed(3);if(i.qty<=0)db.cart.splice(n,1);save();render()},
@@ -416,9 +460,15 @@ document.addEventListener('change',e=>{
  if(v>0)db.cart[n].qty=v;
  save();render();
 });
-const ic=['M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M7 12h10','M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9','M6 4h12v16H6zM9 9h6M9 13h6','M6 3h12v18H6zM9 7h6M9 12h0M12 12h0M15 12h0M9 16h0M12 16h0M15 16h0'];
-document.querySelectorAll('nav span').forEach((e,i)=>e.innerHTML=`<svg viewBox="0 0 24 24"><path d="${ic[i]}"/></svg>`);
-tema();render();startCam();model().catch(()=>{});
+const IC={cam:'M4 8h3l2-3h6l2 3h3v11H4zM12 16a3 3 0 100-6 3 3 0 000 6',search:'M11 18a7 7 0 100-14 7 7 0 000 14M20 20l-4-4',cash:'M3 6h18v12H3zM12 15a3 3 0 100-6 3 3 0 000 6',palette:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',cart:'M3 4h3l2 11h10l2-8H7M9 20h0M17 20h0',book:'M6 4h12v16H6zM9 9h6M9 13h6',check:'M5 13l4 4L19 7',globe:'M12 21a9 9 0 100-18 9 9 0 000 18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',scan:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8'};
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+function paint(){document.querySelectorAll('i[data-i]:empty').forEach(e=>e.innerHTML=svg(IC[e.dataset.i]))}
+const nav=[IC.scan,'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9',IC.book,'M6 3h12v18H6zM9 7h6M9 12h0M12 12h0M15 12h0M9 16h0M12 16h0M15 16h0'];
+document.querySelectorAll('nav span').forEach((e,i)=>e.innerHTML=svg(nav[i]));
+const AppCap=window.Capacitor?.Plugins?.App;
+if(AppCap)AppCap.addListener('backButton',()=>{if(!back())AppCap.exitApp()});
+else{history.pushState(1,'');addEventListener('popstate',()=>back()?history.pushState(1,''):history.back())}
+tema();render();startCam();
 </script>
 </body>
 </html>
