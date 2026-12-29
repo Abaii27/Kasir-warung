@@ -54,6 +54,13 @@ video{width:100%;height:100%;object-fit:cover}
 .item{font-size:19px;align-items:center}.item span:last-child{font-size:24px;white-space:nowrap}.unit{font-size:17px;font-weight:600;color:var(--mut)}
 .code{display:flex;gap:8px}.code button{flex:none}
 input[type=range]{padding:0;accent-color:#0b6b4f}
+.status:not(:empty){padding:12px;border-radius:14px;text-align:center;border:2px solid}
+.status.ok{background:#087a3b1f}.status.bad{background:#b3261e1f}.status.pas{background:#1d5fd11f}
+#kasir .card .full{margin-top:14px}#kasir [data-a=kosong]{margin-top:28px}
+#toast{top:auto;bottom:calc(92px + env(safe-area-inset-bottom));pointer-events:none}
+body.ketik nav{display:none}body.ketik .lcd{position:static}
+.btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;margin:0;padding:8px;border:1px solid var(--line);border-radius:18px;background:var(--btn);font-weight:700}
+#reader{position:absolute;left:-9999px;width:800px}
 </style>
 </head>
 <body>
@@ -62,12 +69,12 @@ input[type=range]{padding:0;accent-color:#0b6b4f}
 <section id="kasir" class="on">
  <div class="lcd">Total belanja<b id="total">Rp 0</b></div>
  <div class="cam"><video id="v" autoplay playsinline muted></video><button id="scanBtn" data-a="scan" aria-label="Scan barang"><i data-i="cam"></i></button></div>
- <div class="row" style="margin:0 0 10px"><button data-a="cari"><i data-i="search"></i>Cari barang</button><button data-a="uangScan"><i data-i="cash"></i>Scan uang</button></div>
- <div id="reader" hidden></div>
+ <div class="row" style="margin:0 0 10px"><button data-a="cari"><i data-i="search"></i>Cari barang</button><button data-a="uangScan"><i data-i="cash"></i>Scan uang</button><label class="btn"><i data-i="scan"></i>Barcode dari gambar<input type="file" accept="image/*" class="gbr" hidden></label></div>
+ <div id="reader"></div>
  <div id="cart"></div>
  <div class="card">
   <label for="bayar">Uang diterima</label>
-  <input id="bayar" class="big money" inputmode="numeric" placeholder="0">
+  <input id="bayar" class="big money" type="text" inputmode="numeric" placeholder="0" autocomplete="off" name="nominal-kasir" spellcheck="false">
   <div class="grid" id="cepat"></div>
   <div class="status" id="status"></div>
   <button class="warn full" data-a="hutang" id="btnHutang"><i data-i="book"></i>Catat ke Daftar Hutang / Kasbon</button>
@@ -147,8 +154,8 @@ function render(){
 }
 function status(){
  const t=total(),b=num($('bayar').value),s=$('status'),isi=$('bayar').value!=='';
- s.className='status '+(b>=t?'ok':'bad');
- s.textContent=!isi||!t?'':b===t?'UANG PAS':b>t?'KEMBALIAN '+rp(b-t):'KURANG / KASBON '+rp(t-b);
+ s.className='status '+(b===t?'pas':b>t?'ok':'bad');
+ s.textContent=!isi||!t?'':b===t?'UANG PAS':b>t?'KEMBALIAN '+rp(b-t):'KURANG BAYAR '+rp(t-b);
  $('btnSelesai').disabled=!t||b<t;
  $('btnHutang').disabled=!t||b>=t;
 }
@@ -174,7 +181,7 @@ let editId=null,addAfter=false;
 function form(p={},tambah=false){
  editId=p.id||null;addAfter=tambah;
  open_(`<h1>${editId?'Ubah barang':'Barang baru'}</h1>
- <label>Barcode (boleh kosong)</label><div class="code"><input id="fCode" inputmode="numeric" value="${esc(p.code)}"><button data-a="qr" aria-label="Scan barcode"><i data-i="scan"></i></button></div><div id="qr"></div>
+ <label>Barcode (boleh kosong)</label><div class="code"><input id="fCode" inputmode="numeric" value="${esc(p.code)}"><button data-a="qr" aria-label="Scan barcode"><i data-i="scan"></i></button></div><label class="btn"><i data-i="scan"></i>Pilih gambar barcode<input type="file" accept="image/*" class="gbr" hidden></label><div id="qr"></div>
  <button class="full" data-a="online"><i data-i="globe"></i>Cek referensi online</button><div id="ref" class="card" hidden></div>
  <label>Nama barang</label><input id="fName" value="${esc(p.name)}">
  <label>Harga warung (Rp)</label><input id="fPrice" class="big money" inputmode="numeric" value="${p.price?p.price.toLocaleString('id-ID'):''}">
@@ -199,6 +206,7 @@ async function online(){
  const p=a?.product,nama=p?[p.product_name,p.quantity].filter(Boolean).join(' '):'';
  if(nama&&!$('fName').value)$('fName').value=nama;
  const h=(b?.items||[]).map(x=>+x.price).filter(x=>x>0);
+ if(!a&&!b){el.textContent='Sumber online tidak bisa dihubungi. Pakai tombol Cari di Google di bawah.';el.insertAdjacentHTML('beforeend','<button class="full" data-a="google">Cari di Google</button>');return}
  el.innerHTML=esc(nama?'Produk: '+nama:'Nama produk tidak ditemukan.')+(h.length?`<div class="item"><span>Harga Termurah</span><span>${rp(Math.min(...h))}</span></div><div class="item"><span>Harga Tertinggi</span><span>${rp(Math.max(...h))}</span></div><small>Dari ${h.length} laporan di Open Prices, bisa sudah lama.</small>`:'<div>Data harga rupiah belum tersedia.</div>')+'<button class="full" data-a="google"><i data-i="search"></i>Cari harga di Google</button>';
  paint();
 }
@@ -206,7 +214,7 @@ function simpan(){
  const name=$('fName').value.trim(),price=num($('fPrice').value),code=$('fCode').value.trim(),s=$('fStock').value.trim();
  if(!name||!price)return toast('Nama dan harga wajib diisi');
  if(code&&db.products.some(p=>p.code===code&&p.id!==editId))return toast('Barcode sudah dipakai barang lain');
- const p={v:db.products.find(x=>x.id===editId)?.v,id:editId||uid(),code,name,price,unit:$('fUnit').value,stock:s===''?'':Math.max(0,dec(s))};
+ const lama=db.products.find(x=>x.id===editId)?.v,p={v:addAfter&&hit?.vec?[hit.vec]:lama,id:editId||uid(),code,name,price,unit:$('fUnit').value,stock:s===''?'':Math.max(0,dec(s))};
  const n=db.products.findIndex(x=>x.id===p.id);
  n<0?db.products.push(p):db.products[n]=p;
  db.cart.forEach(i=>{if(i.id===p.id)Object.assign(i,{name,price,unit:p.unit})});
@@ -274,26 +282,44 @@ async function barcode(c){
   return [await new Html5Qrcode('reader').scanFile(new File([blob],'a.jpg'),false)];
  }catch(e){return []}
 }
-async function hargaOnline(p,el){
- const b=await getJSON(`https://prices.openfoodfacts.org/api/v1/prices?product_code=${encodeURIComponent(p.code)}&currency=IDR&size=50`);
- const h=(b?.items||[]).map(x=>+x.price).filter(x=>x>0);
- el.textContent=h.length?'Online: '+rp(Math.min(...h))+' – '+rp(Math.max(...h)):'Harga online belum tersedia';
-}
 function hasilScan(vec){
- const rank=db.products.map(p=>({p,s:Math.max(0,...(p.v||[]).map(x=>mirip(x,vec)))})).filter(r=>r.s>.35).sort((a,b)=>b.s-a.s).slice(0,5);
- hit={vec,learned:false,top:rank[0]?.p.id};
- open_(`<h1>Periksa hasil scan</h1><div class="status">Total: <span id="tot">${rp(total())}</span></div>`+(rank.map(({p},n)=>`<button class="full" data-a="ambil" data-id="${esc(p.id)}"><span class="item"><span>${esc(p.name)}</span><span>${rp(p.price)}</span></span><small id="o${n}">${p.code&&navigator.onLine?'Mengecek harga online…':''}</small></button>`).join('')||'<p>Belum ada yang cocok. Cari manual atau tambah barang, lalu ajari fotonya.</p>')+'<div class="row"><button data-a="cari">Cari manual</button><button data-a="baru" data-id="tambah">+ Barang baru</button></div>');
- rank.forEach(({p},n)=>{if(p.code&&navigator.onLine)hargaOnline(p,$('o'+n))});
+ const rank=db.products.map(p=>({p,s:vec?Math.max(0,...(p.v||[]).map(x=>mirip(x,vec))):0})).sort((a,b)=>b.s-a.s);
+ hit={vec,rank};
+ open_(`<h1>Periksa hasil scan</h1><div class="status">Total: <span id="tot">${rp(total())}</span></div><input id="kata" class="full" placeholder="Ketik nama, misalnya balsem" autocomplete="off"><div id="kandidat"></div><div class="row"><button data-a="browser"><i data-i="globe"></i>Cari di browser</button><button data-a="baru" data-id="tambah">+ Barang baru</button></div>`);
+ daftar();
 }
+function daftar(){
+ const q=$('kata').value.toLowerCase();
+ $('kandidat').innerHTML=hit.rank.filter(r=>r.p.name.toLowerCase().includes(q)).slice(0,5).map(({p,s})=>`<div class="card" style="margin:8px 0 0"><button class="full${s>=.8?' pri':''}" data-a="ambil" data-id="${esc(p.id)}">${esc(p.name)}, ${rp(p.price)}${s>=.8?' (cocok)':''}</button>${hit.vec?`<button class="full" data-a="foto" data-id="${esc(p.id)}">Simpan foto ke barang ini</button>`:''}</div>`).join('')||'<p>Barang belum ada. Tekan "+ Barang baru", fotonya ikut tersimpan.</p>';
+}
+function cariWeb(q){if(!q)return toast('Ketik nama barang dulu');window.open('https://www.google.com/search?q='+encodeURIComponent('harga '+q),'_blank')}
+async function barcodeGambar(file){
+ try{
+  if(window.BarcodeDetector){const r=await new BarcodeDetector().detect(await createImageBitmap(file));if(r.length)return r[0].rawValue}
+ }catch(e){}
+ try{return await new Html5Qrcode('reader').scanFile(file,false)}catch(e){return ''}
+}
+function pakaiKode(code){
+ const p=db.products.find(p=>p.code===code);
+ if(p)add(p);else{form({code},true);online()}
+}
+document.addEventListener('change',async e=>{
+ const t=e.target;if(!t.classList.contains('gbr')||!t.files[0])return;
+ const diForm=!!t.closest('#box');toast('Membaca gambar…');
+ const code=await barcodeGambar(t.files[0]);t.value='';
+ if(!code)return toast('Barcode tidak terbaca. Pakai foto yang dekat dan terang.');
+ if(!diForm)return pakaiKode(code);
+ if($('fCode')){stopQr();$('fCode').value=code;online()}
+});
 async function scan(){
  const v=$('v');if(busy)return;
  if(!v.videoWidth||!stream)return startCam();
  busy=true;toast('Mengenali…');
  try{
   const c=potong(v),code=(await barcode(c))[0];
-  if(code){const p=db.products.find(p=>p.code===code);if(p)add(p);else{form({code},true);online()}}
+  if(code)pakaiKode(code);
   else{const vec=await embed(c);if($('kasir').classList.contains('on')&&!$('sheet').classList.contains('on'))hasilScan(vec)}
- }catch(e){toast('Model belum siap. Sambungkan internet sekali.')}
+ }catch(e){toast('Pengenalan gambar belum siap. Pilih manual.');hasilScan(null)}
  busy=false;
 }
 let ajarId;
@@ -304,28 +330,44 @@ function ajar(id){
 }
 
 /* Scan uang: tebakan dari warna, wajib dikonfirmasi */
-function tebak(c){
- const k=document.createElement('canvas');k.width=k.height=48;
- const g=k.getContext('2d');g.drawImage(c,c.width*.2,c.height*.25,c.width*.6,c.height*.5,0,0,48,48);
- const d=g.getImageData(0,0,48,48).data,bin=Array(36).fill(0);let n=0;
+function ciri(c){
+ const W=160,H=100,k=document.createElement('canvas');k.width=W;k.height=H;
+ const g=k.getContext('2d');g.drawImage(c,c.width*.2,c.height*.25,c.width*.6,c.height*.5,0,0,W,H);
+ const d=g.getImageData(0,0,W,H).data,f=Array(37).fill(0);let terang=0,tajam=0,prev=0;
  for(let i=0;i<d.length;i+=4){
-  const r=d[i],gr=d[i+1],b=d[i+2],max=Math.max(r,gr,b),df=max-Math.min(r,gr,b);
-  if(max<50||df/max<.22)continue;
-  let h=max===r?(gr-b)/df:max===gr?2+(b-r)/df:4+(r-gr)/df;
-  bin[Math.floor((h*60+360)%360/10)]++;n++;
+  const r=d[i],gr=d[i+1],b=d[i+2],max=Math.max(r,gr,b),df=max-Math.min(r,gr,b),y=(r+gr+b)/3;
+  terang+=y;if(i/4%W)tajam+=Math.abs(y-prev);prev=y;
+  if(max<50||df/max<.22){f[36]++;continue}
+  const h=max===r?(gr-b)/df:max===gr?2+(b-r)/df:4+(r-gr)/df;
+  f[Math.floor((h*60+360)%360/10)]++;
  }
- if(n<350)return 2000;
- const h=bin.indexOf(Math.max(...bin))*10+5;
- return h>=340||h<12?100000:h<45?5000:h<100?1000:h<175?20000:h<250?50000:10000;
+ const n=W*H;return {f:f.map(x=>x/n),terang:terang/n,tajam:tajam/n};
+}
+function tebak({f,terang,tajam}){
+ if(terang<75)return {pesan:'Terlalu gelap, nominal tidak ditebak.'};
+ if(tajam<3)return {pesan:'Foto buram, nominal tidak ditebak.'};
+ const jarak=a=>a.reduce((s,x,i)=>s+Math.abs(x-f[i]),0)/2;
+ const belajar=Object.entries(db.uang||{}).map(([v,a])=>({v:+v,j:Math.min(...a.map(jarak))})).sort((a,b)=>a.j-b.j);
+ if(belajar[0]?.j<.3&&(!belajar[1]||belajar[1].j-belajar[0].j>.08))return {v:belajar[0].v};
+ const warna=1-f[36];
+ if(warna<.12&&terang>110)return {v:2000};
+ const ragu={pesan:'Warna kurang jelas, pilih sendiri.'};
+ if(warna<.3)return ragu;
+ let v=0,best=0;
+ for(const [a,z,n] of [[335,370,100000],[10,40,5000],[40,90,1000],[90,170,20000],[190,250,50000],[260,330,10000]]){
+  let sum=0;for(let h=a;h<z;h+=10)sum+=f[Math.floor(h%360/10)];
+  if(sum>best){best=sum;v=n}
+ }
+ return best/warna>.55?{v}:ragu;
 }
 function infoUang(){$('terima').textContent=rp(num($('bayar').value));$('st2').textContent=$('status').textContent;$('st2').className=$('status').className}
-function uangScan(){
- open_('<h1>Scan uang</h1><div class="cam"><video id="tv" autoplay playsinline muted></video></div><button class="pri full" data-a="potret"><i data-i="cam"></i>Potret uang</button><p id="tbk">Potret satu lembar, lalu ketuk pecahan yang benar. Keaslian uang tidak diperiksa.</p><div class="grid">'+PECAHAN.map(v=>`<button data-a="lembar" data-id="${v}">${v.toLocaleString('id-ID')}</button>`).join('')+'<button class="del" data-a="nol">Ulang</button></div><div class="status">Diterima: <span id="terima"></span></div><div id="st2"></div>');
+function uangScan(){sampel=null;
+ open_('<h1>Scan uang</h1><div class="cam"><video id="tv" autoplay playsinline muted></video></div><button class="pri full" data-a="potret"><i data-i="cam"></i>Potret uang</button><p id="tbk">Potret satu lembar, lalu ketuk pecahan yang benar. Keaslian uang tidak diperiksa.</p><div class="grid">'+PECAHAN.map(v=>`<button data-a="lembar" data-id="${v}">${v.toLocaleString('id-ID')}</button>`).join('')+'<button class="del" data-a="nol">Ulang</button></div><button class="full" data-a="lupaUang">Reset kalibrasi uang</button><div class="status">Diterima: <span id="terima"></span></div><div id="st2"></div>');
  infoUang();startCam();
 }
 
 /* Tombol kembali */
-let lastBack=0;
+let lastBack=0,sampel=null;
 function back(){
  if($('sheet').classList.contains('on')){close_();return true}
  if(!$('kasir').classList.contains('on')){A.tab('kasir');return true}
@@ -391,7 +433,7 @@ function pulihkan(text){
  try{
   const d=JSON.parse(text);
   if(!Array.isArray(d.products)||!Array.isArray(d.debts))throw 0;
-  tanya('Ganti semua data dengan cadangan ini?',()=>{db={products:d.products,cart:d.cart||[],debts:d.debts,sales:d.sales||[]};save();render();toast('Data dipulihkan')});
+  tanya('Ganti semua data dengan cadangan ini?',()=>{db={products:d.products,cart:d.cart||[],debts:d.debts,sales:d.sales||[],uang:d.uang||{}};save();render();toast('Data dipulihkan')});
  }catch(e){toast('Cadangan tidak valid')}
 }
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)pulihkan(await f.text());e.target.value=''};
@@ -402,9 +444,12 @@ const A={
  ajar,tema:aturTema,uangScan,
  qr:scanCode,
  google(){window.open('https://www.google.com/search?q='+encodeURIComponent('harga '+($('fName').value||$('fCode').value)),'_blank')},
- ambil(id){const p=db.products.find(p=>p.id===id);if(!hit.learned&&id!==hit.top)ingat(p,hit.vec);hit.learned=true;add(p);$('tot').textContent=rp(total())},
- potret(){const v=$('tv');if(!v.videoWidth)return;const n=tebak(potong(v));document.querySelectorAll('[data-a=lembar]').forEach(b=>b.classList.toggle('pri',+b.dataset.id===n));$('tbk').textContent='Tebakan: '+rp(n)+'. Ketuk untuk menambahkan, atau pilih yang benar.'},
- lembar(v){setBayar(num($('bayar').value)+ +v);infoUang()},
+ ambil(id){add(db.products.find(p=>p.id===id));$('tot').textContent=rp(total())},
+ foto(id){const p=db.products.find(p=>p.id===id);ingat(p,hit.vec);produk();toast('Foto disimpan ke '+p.name)},
+ browser(){cariWeb($('kata').value.trim())},
+ potret(){const v=$('tv');if(!v.videoWidth)return;const x=ciri(potong(v)),r=tebak(x);sampel=x.terang>=75&&x.tajam>=3?x.f:null;document.querySelectorAll('[data-a=lembar]').forEach(b=>b.classList.toggle('pri',+b.dataset.id===r.v));$('tbk').textContent=r.v?'Tebakan: '+rp(r.v)+'. Ketuk pecahan yang benar.':r.pesan},
+ lembar(v){if(sampel){db.uang||={};db.uang[v]=[...(db.uang[v]||[]),sampel].slice(-5);sampel=null;save()}setBayar(num($('bayar').value)+ +v);infoUang()},
+ lupaUang(){db.uang={};save();toast('Kalibrasi direset')},
  nol(){$('bayar').value='';status();infoUang()},
  huruf(){th.besar=!th.besar;simpanTema();aturTema()},
  async jepret(){const v=$('tv');if(!v.videoWidth||busy)return;busy=true;try{const p=db.products.find(p=>p.id===ajarId);ingat(p,await embed(potong(v)));$('jml').textContent=p.v.length;produk();toast('Foto tersimpan')}catch(e){toast('Model belum siap. Butuh internet sekali.')}busy=false},
@@ -413,7 +458,7 @@ const A={
  ya(){close_();yes()},
  baru(id){form({},id==='tambah')},
  edit(id){form(db.products.find(p=>p.id===id))},
- pilih(id){const p=db.products.find(p=>p.id===id);if(hit&&!hit.learned)ingat(p,hit.vec);close_();add(p)},
+ pilih(id){const p=db.products.find(p=>p.id===id);close_();add(p)},
  hapus(id){tanya('Hapus barang ini?',()=>{db.products=db.products.filter(p=>p.id!==id);save();render()})},
  plus(n){db.cart[n].qty++;save();render()},
  min(n){const i=db.cart[n];i.qty=+(i.qty-1).toFixed(3);if(i.qty<=0)db.cart.splice(n,1);save();render()},
@@ -451,11 +496,13 @@ document.addEventListener('input',e=>{
  const t=e.target;
  if(t.classList.contains('money'))t.value=t.value?num(t.value).toLocaleString('id-ID'):'';
  if(t.id==='bayar')status();
+ if(t.id==='kata')daftar();
+ if(t.dataset.q!==undefined&&dec(t.value)>0){const i=db.cart[t.dataset.q];i.qty=dec(t.value);save();$('total').textContent=rp(total());t.closest('.card').querySelector('.item span:last-child').textContent=rp(i.price*i.qty);status()}
  if(t.id==='cariStok')produk();
  if(t.id==='q')hasilCari();
 });
 document.addEventListener('change',e=>{
- const n=e.target.dataset.q;if(n===undefined)return;
+ const n=e.target.dataset.q;if(n===undefined||dec(e.target.value)>0)return;
  const v=dec(e.target.value);
  if(v>0)db.cart[n].qty=v;
  save();render();
@@ -468,6 +515,8 @@ document.querySelectorAll('nav span').forEach((e,i)=>e.innerHTML=svg(nav[i]));
 const AppCap=window.Capacitor?.Plugins?.App;
 if(AppCap)AppCap.addListener('backButton',()=>{if(!back())AppCap.exitApp()});
 else{history.pushState(1,'');addEventListener('popstate',()=>back()?history.pushState(1,''):history.back())}
+const ketik=()=>document.body.classList.toggle('ketik',!!document.activeElement?.matches('input:not([type=range]),textarea'));
+addEventListener('focusin',ketik);addEventListener('focusout',()=>setTimeout(ketik,200));
 tema();render();startCam();
 </script>
 </body>
