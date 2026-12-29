@@ -15,7 +15,7 @@ jobs:
       - name: Siapkan proyek
         run: |
           npm init -y
-          npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @tensorflow/tfjs@4.22.0 @tensorflow-models/mobilenet@2.1.1 html5-qrcode@2.3.8
+          npm install --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @tensorflow/tfjs@4.22.0 @tensorflow-models/mobilenet@2.1.1 html5-qrcode@2.3.8
           mkdir www
           cp index.html node_modules/@tensorflow/tfjs/dist/tf.min.js node_modules/@tensorflow-models/mobilenet/dist/mobilenet.min.js node_modules/html5-qrcode/html5-qrcode.min.js www/
           sed -i -E 's#src="https://[^"]*/([^"/]+\.js)"#src="\1"#g' www/index.html
