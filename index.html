@@ -46,7 +46,7 @@ input,select,textarea{background:var(--btn)}
 nav{background:var(--card);backdrop-filter:blur(var(--blur))}#box{background:var(--sheet)}
 i[data-i]{font-style:normal}i svg,nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-5px;margin-right:6px}nav svg{margin:0}
 .dark .del,.dark .bad{color:#ffaaa3}.dark .ok{color:#7dffb0}
-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}header b{font-size:22px;flex:1}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px}header b{font-size:18px;flex:1}
 .cam{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#000;margin-bottom:10px}
 video{width:100%;height:100%;object-fit:cover}
 #scanBtn{position:absolute;bottom:10px;left:50%;margin-left:-36px;width:72px;height:72px;border-radius:50%;background:#fff;color:#0b6b4f;border:5px solid #38d9a9;padding:0}#scanBtn svg{width:30px;height:30px;margin:0}
@@ -65,11 +65,12 @@ body.ketik nav{display:none}body.ketik .lcd{position:static}
 </head>
 <body>
 
-<header><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#0b6b4f"/><path d="M10 14h28l4 9a4.7 4.7 0 01-9 0 4.5 4.5 0 01-9 0 4.5 4.5 0 01-9 0 4.7 4.7 0 01-9 0z" fill="#ffc83d"/><path d="M12 29v10h24V29M20 39v-7h8v7" fill="none" stroke="#fff" stroke-width="3"/></svg><b>Kasir Warung</b><button data-a="tema"><i data-i="palette"></i>Tampilan</button></header>
+<header><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#0b6b4f"/><path d="M10 14h28l4 9a4.7 4.7 0 01-9 0 4.5 4.5 0 01-9 0 4.5 4.5 0 01-9 0 4.7 4.7 0 01-9 0z" fill="#ffc83d"/><path d="M12 29v10h24V29M20 39v-7h8v7" fill="none" stroke="#fff" stroke-width="3"/></svg><b>Kasir Warung</b><button data-a="aiMenu">AI Gemini</button><button data-a="tema"><i data-i="palette"></i>Tampilan</button></header>
 <section id="kasir" class="on">
  <div class="lcd">Total belanja<b id="total">Rp 0</b></div>
  <div class="cam"><video id="v" autoplay playsinline muted></video><button id="scanBtn" data-a="scan" aria-label="Scan barang"><i data-i="cam"></i></button></div>
  <div class="row" style="margin:0 0 10px"><button data-a="cari"><i data-i="search"></i>Cari barang</button><button data-a="uangScan"><i data-i="cash"></i>Scan uang</button><label class="btn"><i data-i="scan"></i>Barcode dari gambar<input type="file" accept="image/*" class="gbr" hidden></label></div>
+ <button class="pri full" data-a="scanAI" style="margin:0 0 10px">Scan Gemini (barang)</button>
  <div id="reader"></div>
  <div id="cart"></div>
  <div class="card">
@@ -153,9 +154,10 @@ function render(){
  status();produk();debts();paint();
 }
 function status(){
+ if($('tot'))$('tot').textContent=rp(total());
  const t=total(),b=num($('bayar').value),s=$('status'),isi=$('bayar').value!=='';
  s.className='status '+(b===t?'pas':b>t?'ok':'bad');
- s.textContent=!isi||!t?'':b===t?'UANG PAS':b>t?'KEMBALIAN '+rp(b-t):'KURANG BAYAR '+rp(t-b);
+ s.textContent=!isi||!t?'':b===t?'UANG PAS':b>t?'KEMBALIAN '+rp(b-t):'KURANG / KASBON '+rp(t-b);
  $('btnSelesai').disabled=!t||b<t;
  $('btnHutang').disabled=!t||b>=t;
 }
@@ -179,9 +181,10 @@ function jual(){
 /* Form barang */
 let editId=null,addAfter=false;
 function form(p={},tambah=false){
+ formVec=null;
  editId=p.id||null;addAfter=tambah;
  open_(`<h1>${editId?'Ubah barang':'Barang baru'}</h1>
- <label>Barcode (boleh kosong)</label><div class="code"><input id="fCode" inputmode="numeric" value="${esc(p.code)}"><button data-a="qr" aria-label="Scan barcode"><i data-i="scan"></i></button></div><label class="btn"><i data-i="scan"></i>Pilih gambar barcode<input type="file" accept="image/*" class="gbr" hidden></label><div id="qr"></div>
+ <label>Barcode (boleh kosong)</label><div class="code"><input id="fCode" inputmode="numeric" value="${esc(p.code)}"><button data-a="qr" aria-label="Scan barcode"><i data-i="scan"></i></button></div><label class="btn"><i data-i="scan"></i>Pilih gambar barcode<input type="file" accept="image/*" class="gbr" hidden></label><label class="btn">Foto barang, tebak dengan Gemini<input type="file" accept="image/*" capture="environment" class="gem" hidden></label><div id="qr"></div>
  <button class="full" data-a="online"><i data-i="globe"></i>Cek referensi online</button><div id="ref" class="card" hidden></div>
  <label>Nama barang</label><input id="fName" value="${esc(p.name)}">
  <label>Harga warung (Rp)</label><input id="fPrice" class="big money" inputmode="numeric" value="${p.price?p.price.toLocaleString('id-ID'):''}">
@@ -206,29 +209,20 @@ async function online(){
  const p=a?.product,nama=p?[p.product_name,p.quantity].filter(Boolean).join(' '):'';
  if(nama&&!$('fName').value)$('fName').value=nama;
  const h=(b?.items||[]).map(x=>+x.price).filter(x=>x>0);
- if(!a&&!b){el.textContent='Sumber online tidak bisa dihubungi. Pakai tombol Cari di Google di bawah.';el.insertAdjacentHTML('beforeend','<button class="full" data-a="google">Cari di Google</button>');return}
- el.innerHTML=esc(nama?'Produk: '+nama:'Nama produk tidak ditemukan.')+(h.length?`<div class="item"><span>Harga Termurah</span><span>${rp(Math.min(...h))}</span></div><div class="item"><span>Harga Tertinggi</span><span>${rp(Math.max(...h))}</span></div><small>Dari ${h.length} laporan di Open Prices, bisa sudah lama.</small>`:'<div>Data harga rupiah belum tersedia.</div>')+'<button class="full" data-a="google"><i data-i="search"></i>Cari harga di Google</button>';
+ if(!a&&!b){el.textContent='Sumber online tidak bisa dihubungi. Isi harga sendiri.';return}
+ el.innerHTML=esc(nama?'Produk: '+nama:'Nama produk tidak ditemukan.')+(h.length?`<div class="item"><span>Harga Termurah</span><span>${rp(Math.min(...h))}</span></div><div class="item"><span>Harga Tertinggi</span><span>${rp(Math.max(...h))}</span></div><small>Dari ${h.length} laporan di Open Prices, bisa sudah lama.</small>`:'<div>Data harga rupiah belum tersedia.</div>');
  paint();
 }
 function simpan(){
  const name=$('fName').value.trim(),price=num($('fPrice').value),code=$('fCode').value.trim(),s=$('fStock').value.trim();
  if(!name||!price)return toast('Nama dan harga wajib diisi');
  if(code&&db.products.some(p=>p.code===code&&p.id!==editId))return toast('Barcode sudah dipakai barang lain');
- const lama=db.products.find(x=>x.id===editId)?.v,p={v:addAfter&&hit?.vec?[hit.vec]:lama,id:editId||uid(),code,name,price,unit:$('fUnit').value,stock:s===''?'':Math.max(0,dec(s))};
+ const lama=db.products.find(x=>x.id===editId)?.v,p={v:formVec?[formVec]:addAfter&&hit?.vec?[hit.vec]:lama,id:editId||uid(),code,name,price,unit:$('fUnit').value,stock:s===''?'':Math.max(0,dec(s))};
  const n=db.products.findIndex(x=>x.id===p.id);
  n<0?db.products.push(p):db.products[n]=p;
  db.cart.forEach(i=>{if(i.id===p.id)Object.assign(i,{name,price,unit:p.unit})});
  close_();save();addAfter?add(p):render();
 }
-function cari(){
- open_('<h1>Cari barang</h1><input id="q" placeholder="Beras, telur, gorengan…"><div id="res"></div><button class="pri full" data-a="baru" data-id="tambah">+ Barang baru</button>');
- hasilCari();
-}
-function hasilCari(){
- const q=$('q').value.toLowerCase();
- $('res').innerHTML=db.products.filter(p=>p.name.toLowerCase().includes(q)).slice(0,50).map(p=>`<button class="full" data-a="pilih" data-id="${esc(p.id)}">${esc(p.name)}, ${rp(p.price)}/${esc(p.unit)}</button>`).join('');
-}
-
 /* Kamera & pengenalan */
 let stream=null,opening=false,net=null,loading=null,busy=false,qr=null,hit=null;
 const perlu=()=>!document.hidden&&!qr&&($('tv')||($('kasir').classList.contains('on')&&!$('qr')));
@@ -282,17 +276,78 @@ async function barcode(c){
   return [await new Html5Qrcode('reader').scanFile(new File([blob],'a.jpg'),false)];
  }catch(e){return []}
 }
-function hasilScan(vec){
+function hasilScan(vec,nama='',harga=[],judul='Periksa hasil scan'){
  const rank=db.products.map(p=>({p,s:vec?Math.max(0,...(p.v||[]).map(x=>mirip(x,vec))):0})).sort((a,b)=>b.s-a.s);
- hit={vec,rank};
- open_(`<h1>Periksa hasil scan</h1><div class="status">Total: <span id="tot">${rp(total())}</span></div><input id="kata" class="full" placeholder="Ketik nama, misalnya balsem" autocomplete="off"><div id="kandidat"></div><div class="row"><button data-a="browser"><i data-i="globe"></i>Cari di browser</button><button data-a="baru" data-id="tambah">+ Barang baru</button></div>`);
+ hit={vec,rank,ai:harga,desc:false};
+ open_(`<h1>${judul}</h1><div class="status">Total: <span id="tot">${rp(total())}</span></div><input id="kata" class="full" placeholder="Nama barang, misalnya balsem" autocomplete="off" value="${esc(nama||(rank[0]?.s>=.8?rank[0].p.name:''))}"><div id="kandidat"></div>`);
  daftar();
 }
+function cari(){hasilScan(null,'',[],'Cari barang')}
+const cocok=(nama,q)=>{const n=nama.toLowerCase();return n.includes(q)||q.includes(n)||q.split(/\s+/).some(w=>w.length>3&&n.includes(w))};
 function daftar(){
- const q=$('kata').value.toLowerCase();
- $('kandidat').innerHTML=hit.rank.filter(r=>r.p.name.toLowerCase().includes(q)).slice(0,5).map(({p,s})=>`<div class="card" style="margin:8px 0 0"><button class="full${s>=.8?' pri':''}" data-a="ambil" data-id="${esc(p.id)}">${esc(p.name)}, ${rp(p.price)}${s>=.8?' (cocok)':''}</button>${hit.vec?`<button class="full" data-a="foto" data-id="${esc(p.id)}">Simpan foto ke barang ini</button>`:''}</div>`).join('')||'<p>Barang belum ada. Tekan "+ Barang baru", fotonya ikut tersimpan.</p>';
+ const q=$('kata').value.trim().toLowerCase(),el=$('kandidat');
+ if(!q){el.innerHTML=hit.rank.slice(0,5).map(({p})=>`<div class="card" style="margin:8px 0 0"><button class="full" data-a="pakai" data-id="${esc(p.id)}">${esc(p.name)}, ${rp(p.price)}</button>${hit.vec?`<button class="full" data-a="foto" data-id="${esc(p.id)}">Simpan foto ke barang ini</button>`:''}</div>`).join('')||'<p>Ketik nama barang.</p>';return}
+ const urut=(a,f)=>[...a].sort((x,y)=>(f(x)-f(y))*(hit.desc?-1:1));
+ const baris=(harga,a,id)=>`<div class="row" style="align-items:center"><div class="big" style="text-align:left">${rp(harga)}</div><button class="pri" data-a="${a}" data-id="${esc(id)}">Pakai Harga Ini</button></div>`;
+ const lokal=urut(db.products.filter(p=>cocok(p.name,q)),p=>p.price);
+ el.innerHTML=`<button class="full" data-a="urut">${hit.desc?'Termahal → Termurah':'Termurah → Termahal'}</button>`
+ +(lokal.length?'<label>Harga katalog warung</label>'+lokal.map(p=>baris(p.price,'pakai',p.id)).join(''):'')
+ +(hit.ai.length?'<label>Perkiraan Gemini (bisa meleset)</label>'+urut(hit.ai,x=>x).map(h=>baris(h,'pakaiAI',h)).join(''):'')
+ +`<button class="full" data-a="hargaAI">Minta perkiraan harga Gemini</button><label>Harga sendiri (Rp)</label><input id="hm" class="big money" inputmode="numeric" autocomplete="off" placeholder="0"><button class="warn full" data-a="katalog">Simpan ke Katalog + Tambah ke Total</button><button class="full" data-a="tutup">Scan barang berikutnya</button>`;
 }
-function cariWeb(q){if(!q)return toast('Ketik nama barang dulu');window.open('https://www.google.com/search?q='+encodeURIComponent('harga '+q),'_blank')}
+
+/* Gemini */
+let ai={key:'',model:'gemini-3.8-flash'},obrolan=[],formVec=null,tambahMode=true,bacaan=0;
+try{ai={...ai,...JSON.parse(localStorage.getItem(KEY+'_ai')||'{}')}}catch(e){}
+async function gemini(contents){
+ if(!ai.key){toast('Isi API key di menu AI Gemini dulu');throw Error('API key belum diisi')}
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+ try{
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ai.model)}:generateContent`,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json','x-goog-api-key':ai.key},body:JSON.stringify({contents})});
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error?.message||'Gagal '+r.status);
+  return (d.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+ }finally{clearTimeout(t)}
+}
+const tanyaJSON=async(text,c)=>JSON.parse((await gemini([{role:'user',parts:[{text},...(c?[{inline_data:{mime_type:'image/jpeg',data:c.toDataURL('image/jpeg',.7).split(',')[1]}}]:[])]}])).match(/\{[\s\S]*\}/)[0]);
+const soal='Barang warung Indonesia. Balas HANYA JSON {"nama":"nama singkat","harga":[2 sampai 4 perkiraan harga eceran rupiah berupa angka]}. Jika tidak yakin, nama "" dan harga [].';
+const bersih=a=>(Array.isArray(a)?a:[]).map(Number).filter(x=>x>0).map(Math.round);
+async function scanAI(){
+ const v=$('v');if(busy)return;
+ if(!v.videoWidth||!stream)return startCam();
+ busy=true;toast('Gemini memeriksa foto…');
+ try{
+  const c=potong(v),r=await tanyaJSON(soal,c),vec=await embed(c).catch(()=>null);
+  if($('kasir').classList.contains('on')&&!$('sheet').classList.contains('on'))hasilScan(vec,r.nama||'',bersih(r.harga),'Hasil Scan Gemini');
+ }catch(e){if(ai.key){toast('Gemini gagal. Isi manual.');hasilScan(null)}}
+ busy=false;
+}
+document.addEventListener('change',async e=>{
+ const t=e.target;if(!t.classList.contains('gem')||!t.files[0])return;
+ toast('Gemini memeriksa foto…');
+ try{
+  const b=await createImageBitmap(t.files[0]),k=Math.min(1,640/b.width),c=document.createElement('canvas');
+  c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+  formVec=await embed(c).catch(()=>null);
+  const r=await tanyaJSON(soal,c),h=bersih(r.harga).sort((a,b)=>a-b);
+  if(!$('fName'))return;
+  if(r.nama)$('fName').value=r.nama;
+  const el=$('ref');el.hidden=false;
+  el.innerHTML=h.length?'Perkiraan Gemini, ketuk untuk mengisi:'+h.map(x=>`<button class="full" data-a="isi" data-id="${x}">${rp(x)}</button>`).join(''):'Tidak ada perkiraan. Isi harga sendiri.';
+ }catch(err){toast('Gemini gagal. Isi manual.')}
+ t.value='';
+});
+function aiMenu(){
+ open_(`<h1>AI Gemini</h1><label>GEMINI_API_KEY</label><div class="code"><input id="gk" type="password" autocomplete="off" value="${esc(ai.key)}"><button data-a="lihat">Lihat</button></div><label>Model</label><input id="gm" value="${esc(ai.model)}" autocomplete="off"><div class="row"><button class="pri" data-a="simpanAI">Simpan</button><button data-a="uji">Uji koneksi</button></div><p id="hasilUji"></p><div id="obrol"></div><textarea id="tanyaAI" rows="3" placeholder="Misal: patokan harga balsem kecil?"></textarea><button class="pri full" data-a="kirim">Kirim</button>`);
+ isiObrolan();
+}
+function isiObrolan(){if($('obrol'))$('obrol').innerHTML=obrolan.map(m=>`<div class="card" style="white-space:pre-wrap"><b>${m.role==='user'?'Anda':'Gemini'}</b><br>${esc(m.parts[0].text)}</div>`).join('')}
+function simpanAI(){
+ ai={key:$('gk').value.trim(),model:$('gm').value.trim()||'gemini-3.8-flash'};
+ try{localStorage.setItem(KEY+'_ai',JSON.stringify(ai))}catch(e){}
+}
+function tambahUang(v){if(v>0){setBayar(tambahMode?num($('bayar').value)+v:v);infoUang()}}
+
 async function barcodeGambar(file){
  try{
   if(window.BarcodeDetector){const r=await new BarcodeDetector().detect(await createImageBitmap(file));if(r.length)return r[0].rawValue}
@@ -330,9 +385,9 @@ function ajar(id){
 }
 
 /* Scan uang: tebakan dari warna, wajib dikonfirmasi */
-function ciri(c){
+function ciri(c,z=.6){
  const W=160,H=100,k=document.createElement('canvas');k.width=W;k.height=H;
- const g=k.getContext('2d');g.drawImage(c,c.width*.2,c.height*.25,c.width*.6,c.height*.5,0,0,W,H);
+ const g=k.getContext('2d');g.drawImage(c,c.width*(1-z)/2,c.height*(1-z*.8)/2,c.width*z,c.height*z*.8,0,0,W,H);
  const d=g.getImageData(0,0,W,H).data,f=Array(37).fill(0);let terang=0,tajam=0,prev=0;
  for(let i=0;i<d.length;i+=4){
   const r=d[i],gr=d[i+1],b=d[i+2],max=Math.max(r,gr,b),df=max-Math.min(r,gr,b),y=(r+gr+b)/3;
@@ -361,8 +416,8 @@ function tebak({f,terang,tajam}){
  return best/warna>.55?{v}:ragu;
 }
 function infoUang(){$('terima').textContent=rp(num($('bayar').value));$('st2').textContent=$('status').textContent;$('st2').className=$('status').className}
-function uangScan(){sampel=null;
- open_('<h1>Scan uang</h1><div class="cam"><video id="tv" autoplay playsinline muted></video></div><button class="pri full" data-a="potret"><i data-i="cam"></i>Potret uang</button><p id="tbk">Potret satu lembar, lalu ketuk pecahan yang benar. Keaslian uang tidak diperiksa.</p><div class="grid">'+PECAHAN.map(v=>`<button data-a="lembar" data-id="${v}">${v.toLocaleString('id-ID')}</button>`).join('')+'<button class="del" data-a="nol">Ulang</button></div><button class="full" data-a="lupaUang">Reset kalibrasi uang</button><div class="status">Diterima: <span id="terima"></span></div><div id="st2"></div>');
+function uangScan(){sampel=null;tambahMode=true;bacaan=0;
+ open_('<h1>Scan uang</h1><div class="cam"><video id="tv" autoplay playsinline muted></video></div><button class="pri full" data-a="potret"><i data-i="cam"></i>Potret uang</button><p id="tbk">Potret satu lembar, lalu ketuk pecahan yang benar. Keaslian uang tidak diperiksa.</p><button class="full" data-a="bacaUang">Baca dengan Gemini (terlipat / koin)</button><button class="full" id="mu" data-a="modeUang">Mode: Tambah / Akumulasi</button><label>Koin</label><div class="grid">'+[100,200,500,1000].map(v=>`<button data-a="koin" data-id="${v}">${v.toLocaleString('id-ID')}</button>`).join('')+'</div><label>Uang kertas</label><div class="grid">'+PECAHAN.map(v=>`<button data-a="lembar" data-id="${v}">${v.toLocaleString('id-ID')}</button>`).join('')+'<button class="del" data-a="nol">Ulang</button></div><button class="full" data-a="lupaUang">Reset kalibrasi uang</button><div class="status">Diterima: <span id="terima"></span></div><div id="st2"></div>');
  infoUang();startCam();
 }
 
@@ -443,10 +498,8 @@ const A={
  tab(id){stopScan();document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));scrollTo(0,0);if(id==='kasir')startCam()},
  ajar,tema:aturTema,uangScan,
  qr:scanCode,
- google(){window.open('https://www.google.com/search?q='+encodeURIComponent('harga '+($('fName').value||$('fCode').value)),'_blank')},
  ambil(id){add(db.products.find(p=>p.id===id));$('tot').textContent=rp(total())},
  foto(id){const p=db.products.find(p=>p.id===id);ingat(p,hit.vec);produk();toast('Foto disimpan ke '+p.name)},
- browser(){cariWeb($('kata').value.trim())},
  potret(){const v=$('tv');if(!v.videoWidth)return;const x=ciri(potong(v)),r=tebak(x);sampel=x.terang>=75&&x.tajam>=3?x.f:null;document.querySelectorAll('[data-a=lembar]').forEach(b=>b.classList.toggle('pri',+b.dataset.id===r.v));$('tbk').textContent=r.v?'Tebakan: '+rp(r.v)+'. Ketuk pecahan yang benar.':r.pesan},
  lembar(v){if(sampel){db.uang||={};db.uang[v]=[...(db.uang[v]||[]),sampel].slice(-5);sampel=null;save()}setBayar(num($('bayar').value)+ +v);infoUang()},
  lupaUang(){db.uang={};save();toast('Kalibrasi direset')},
@@ -491,15 +544,62 @@ const A={
  tempel(){open_('<h1>Tempel cadangan</h1><textarea id="tx" rows="8"></textarea><button class="pri full" data-a="proses">Pulihkan</button>')},
  proses(){pulihkan($('tx').value)}
 };
+Object.assign(A,{
+ scanAI,aiMenu,
+ urut(){hit.desc=!hit.desc;daftar()},
+ pakai(id){const p=db.products.find(p=>p.id===id);if(hit.vec&&$('kata').value.trim())ingat(p,hit.vec);add(p)},
+ pakaiAI(h){const name=$('kata').value.trim();add({id:'ai-'+name.toLowerCase(),name,price:+h,unit:'pcs'})},
+ katalog(){
+  const name=$('kata').value.trim(),price=num($('hm').value);
+  if(!name||!price)return toast('Isi nama dan harga');
+  let p=db.products.find(p=>p.name.toLowerCase()===name.toLowerCase());
+  if(p)p.price=price;else db.products.push(p={id:uid(),code:'',name,price,unit:'pcs',stock:''});
+  if(hit.vec)ingat(p,hit.vec);add(p);$('hm').value='';daftar();
+ },
+ async hargaAI(){
+  const q=$('kata').value.trim(),h=hit;toast('Meminta perkiraan…');
+  try{const r=await tanyaJSON(soal+' Nama barang: '+q);if(hit!==h||!$('kata'))return;hit.ai=bersih(r.harga);daftar();if(!hit.ai.length)toast('Gemini tidak punya perkiraan')}catch(e){toast('Gemini gagal')}
+ },
+ isi(h){$('fPrice').value=(+h).toLocaleString('id-ID')},
+ lihat(){$('gk').type=$('gk').type==='password'?'text':'password'},
+ simpanAI(){simpanAI();toast('Pengaturan tersimpan')},
+ async uji(){
+  simpanAI();const el=$('hasilUji');el.textContent='Menghubungi…';
+  try{await gemini([{role:'user',parts:[{text:'Balas: OK'}]}]);el.textContent='Koneksi berhasil.'}catch(e){el.textContent='Gagal: '+e.message}
+ },
+ async kirim(){
+  const q=$('tanyaAI').value.trim();if(!q||busy)return;
+  busy=true;simpanAI();$('tanyaAI').value='';
+  obrolan.push({role:'user',parts:[{text:q}]});isiObrolan();
+  try{
+   const awal={role:'user',parts:[{text:`Anda asisten kasir warung Indonesia. Jawab singkat. Total belanja sekarang ${rp(total())}, uang diterima ${rp(num($('bayar').value))}.`}]};
+   const a=await gemini([awal,...obrolan.slice(-9)]);obrolan.push({role:'model',parts:[{text:a}]});
+  }catch(e){obrolan.pop();toast('Gagal: '+e.message);if($('tanyaAI'))$('tanyaAI').value=q}
+  isiObrolan();busy=false;
+ },
+ modeUang(){tambahMode=!tambahMode;$('mu').textContent=tambahMode?'Mode: Tambah / Akumulasi':'Mode: Ganti'},
+ koin(v){tambahUang(+v)},
+ async bacaUang(){
+  const v=$('tv');if(!v.videoWidth||busy)return;busy=true;$('tbk').textContent='Gemini membaca…';
+  try{
+   const r=await tanyaJSON('Hitung total uang Rupiah (kertas, termasuk terlipat, dan koin) yang terlihat di foto. Balas HANYA JSON {"total":angka}. Jika tidak yakin, total 0.',potong(v));
+   bacaan=Math.round(+r.total)||0;
+   if($('tbk'))$('tbk').innerHTML=bacaan?`Gemini membaca ${rp(bacaan)}. Periksa dulu.<button class="warn full" data-a="pakaiBacaan">Masukkan ${rp(bacaan)}</button>`:'Tidak terbaca. Pilih pecahan sendiri.';
+  }catch(e){if($('tbk'))$('tbk').textContent='Gemini gagal. Pilih pecahan sendiri.'}
+  busy=false;
+ },
+ pakaiBacaan(){tambahUang(bacaan);bacaan=0;$('tbk').textContent='Sudah dimasukkan.'},
+ potret(){const v=$('tv');if(!v.videoWidth)return;const c=potong(v);let x=ciri(c),r=tebak(x);if(!r.v){const y=ciri(c,.35),z=tebak(y);if(z.v){x=y;r=z}}sampel=x.terang>=75&&x.tajam>=3?x.f:null;document.querySelectorAll('[data-a=lembar]').forEach(b=>b.classList.toggle('pri',+b.dataset.id===r.v));$('tbk').textContent=r.v?'Tebakan: '+rp(r.v)+'. Ketuk pecahan yang benar.':r.pesan},
+ lembar(v){if(sampel){db.uang||={};db.uang[v]=[...(db.uang[v]||[]),sampel].slice(-5);sampel=null;save()}tambahUang(+v)}
+});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.id)});
 document.addEventListener('input',e=>{
  const t=e.target;
  if(t.classList.contains('money'))t.value=t.value?num(t.value).toLocaleString('id-ID'):'';
  if(t.id==='bayar')status();
- if(t.id==='kata')daftar();
+ if(t.id==='kata'){hit.ai=[];daftar()}
  if(t.dataset.q!==undefined&&dec(t.value)>0){const i=db.cart[t.dataset.q];i.qty=dec(t.value);save();$('total').textContent=rp(total());t.closest('.card').querySelector('.item span:last-child').textContent=rp(i.price*i.qty);status()}
  if(t.id==='cariStok')produk();
- if(t.id==='q')hasilCari();
 });
 document.addEventListener('change',e=>{
  const n=e.target.dataset.q;if(n===undefined||dec(e.target.value)>0)return;
